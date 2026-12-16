@@ -44,7 +44,7 @@ AWS reserved Shadow topics are used for Shadow operations. Do not duplicate Shad
 }
 ```
 
-`durationMs` must pass firmware-defined bounds. Device rejects unsupported values and reports failure.
+`durationMs` must pass firmware-defined bounds. Device rejects unsupported values and reports failure. It also rejects a command that does not match its configured operating mode (`relay.set` in `INCHING`, `relay.inch` in `ON_OFF`) and reports failure.
 
 ## 4. Event Payload
 

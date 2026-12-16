@@ -60,12 +60,12 @@ The challenge/proof steps apply to production hardware with a device-unique boot
 |---|---|---|
 | `POST` | `/v1/devices/{deviceId}/commands` | Submit an ON/OFF or inching command for remote execution |
 
-The command body uses a unique `commandId` and a command type. Supported operations follow the device MQTT contract:
+The command body uses an app-generated `commandId` (a UUID, reused on retries so a command is never sent twice) and a command type. Supported operations follow the device MQTT contract:
 
 - `relay.set` with `requestedState: ON` or `OFF` for `ON_OFF` mode.
 - `relay.inch` for `INCHING` mode, using the configured and firmware-validated pulse duration.
 
-The backend rejects commands that do not match the device's configured operating mode. `ACCEPTED` means the backend accepted the request; completion is confirmed by a device event or reported state.
+The device rejects commands that do not match its configured operating mode and reports the failure. `ACCEPTED` means the backend accepted the request; completion is confirmed by a device event or reported state.
 
 ### 3.5 Schedules
 
@@ -134,7 +134,7 @@ A common error response is proposed:
 - Validate the Cognito access token and derive the user from `sub`.
 - Check active ownership before device read, control, configuration, schedule and release operations.
 - Validate operating mode and mode-specific settings.
-- Keep the application database as the source of truth for device ownership, app configuration and schedules.
+- Keep the application database as the source of truth for device ownership, names, locations and schedules, and the Device Shadow for device settings and reported state.
 - Route remote commands through AWS IoT Core; the app does not connect directly to IoT Core.
 - Return command acceptance separately from device-reported completion.
 - Avoid logging tokens, passwords, Wi-Fi credentials, private keys or temporary provisioning claim material.
@@ -153,6 +153,6 @@ All `/v1` routes on this page are **proposed names**. Confirm them with the back
 - [Device Ownership and Deprovisioning](Device-Ownership-and-Deprovisioning)
 - [Cloud End-to-End Flow](Cloud-End-to-End-Flow)
 - [Cloud Security and Authentication](Cloud-Security-and-Authentication)
-- [Database Data Model](Database-Data-Model)
+- [Database Design](Database-Design)
 - [MQTT Topics and Payloads](IoT-MQTT-Contract)
 - [Firmware Cloud Communication Contract](Firmware-Cloud-Communication-Contract)

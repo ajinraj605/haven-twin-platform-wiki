@@ -37,7 +37,7 @@ V1 targets the **Sonoff RE5V1C (ESP8285)** with custom firmware replacing the st
 1. Use [Factory Provisioning](Factory-Provisioning) as the authority for manufacturing data and device-resident material.
 2. Use [Device Activation and Claiming](Device-Activation-and-Claiming) for the customer activation sequence.
 3. Use [Thing Registry and Device Identity](IoT-Thing-Registry-and-Identity) for serial number, MAC address and AWS Thing naming.
-4. Use [Database Data Model](Database-Data-Model) for application-side records.
+4. Use [Database Design](Database-Design) for application-side records.
 5. Use [Cloud End-to-End Flow](Cloud-End-to-End-Flow) and [Cloud Security and Authentication](Cloud-Security-and-Authentication) for backend and security behaviour.
 6. Use [Mobile App Workflow](Mobile-App-Workflow) for the app journey and [Mobile App to Cloud API Reference](Mobile-App-to-Cloud-API-Reference) for proposed mobile-facing routes.
 7. Do not store user passwords, AWS IAM credentials or device private keys in the application database.

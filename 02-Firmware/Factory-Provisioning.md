@@ -135,7 +135,7 @@ The manufacturing API creates one factory inventory record keyed by `serialNumbe
 
 - **Manufacturing station:** controlled UART fixture, firmware verification and hardware test.
 - **Manufacturing API:** serial allocation, uniqueness enforcement, inventory creation and audit records.
-- **Application DB:** factory inventory and lifecycle state. Physical database engine remains a deployment decision.
+- **Application DB:** factory inventory and lifecycle state. V1 uses Amazon DynamoDB.
 - **Manufacturing CA:** issues per-unit local HTTPS server certificates. AWS Private CA is a candidate managed implementation; selection, cost and operational policy require approval.
 - **AWS KMS:** protects the backend activation-grant signing key. The private signing key is never written to the device.
 - **AWS IoT Core:** no per-device Thing is created at manufacturing time.
