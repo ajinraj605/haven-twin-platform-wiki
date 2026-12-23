@@ -51,8 +51,7 @@ The `code` is intended for app logic; `message` is safe to display or map to a u
 | Field | Meaning |
 |---|---|
 | `activationId` | Identifier for one device activation attempt |
-| `deviceId` | Identifier for a claimed device; the same value as its `serialNumber` |
-| `serialNumber` | Permanent device identity assigned during manufacturing |
+| `deviceId` | Identifier for a device, used in every `/devices/{deviceId}` URL. Treat it as an opaque string. Currently it has the same value as the permanent `serialNumber` assigned during manufacturing |
 | `macAddress` | Network interface address; useful as a factory attribute, but not cryptographic proof of identity |
 | `scheduleId` | Identifier for a schedule belonging to a device |
 
@@ -268,8 +267,7 @@ Authorization: Bearer <cognito_access_token>
 {
   "activationId": "act_01JABC123",
   "status": "COMPLETED",
-  "deviceId": "7K4M2Q8V9P3D6X1Z",
-  "serialNumber": "7K4M2Q8V9P3D6X1Z"
+  "deviceId": "7K4M2Q8V9P3D6X1Z"
 }
 ```
 
@@ -299,7 +297,6 @@ Authorization: Bearer <cognito_access_token>
   "devices": [
     {
       "deviceId": "7K4M2Q8V9P3D6X1Z",
-      "serialNumber": "7K4M2Q8V9P3D6X1Z",
       "name": "Front Gate",
       "hardwareModel": "RE5V1C",
       "mode": "INCHING",
@@ -329,7 +326,6 @@ Authorization: Bearer <cognito_access_token>
 ```json
 {
   "deviceId": "7K4M2Q8V9P3D6X1Z",
-  "serialNumber": "7K4M2Q8V9P3D6X1Z",
   "name": "Front Gate",
   "hardwareModel": "RE5V1C",
   "mode": "INCHING",
