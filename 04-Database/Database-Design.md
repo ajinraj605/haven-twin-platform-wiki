@@ -96,4 +96,4 @@ Passwords, refresh tokens, AWS credentials, private keys, temporary provisioning
 
 ## 8. Open Item
 
-The [MQTT configuration message](IoT-MQTT-Contract) cannot yet carry one-time schedules or start and end dates. Extend it, or leave these out of V1.
+The [MQTT configuration message](../03-IoT-Core/IoT-MQTT-Contract.md) cannot yet carry one-time schedules or start and end dates. Extend it, or leave these out of V1.
