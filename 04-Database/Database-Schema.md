@@ -9,7 +9,7 @@ The database is Amazon DynamoDB with two tables:
 - **`HavenTwin`**: devices, MAC locks, ownership history, activation sessions, schedules and commands.
 - **`HavenTwinAudit`**: the audit trail.
 
-Device settings and reported state are not in these tables. They live in the [AWS IoT Device Shadow](IoT-Device-Shadow).
+Device settings and reported state are not in these tables. They live in the [AWS IoT Device Shadow](../03-IoT-Core/IoT-Device-Shadow.md).
 
 ## 1. Schema Overview
 
