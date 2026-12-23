@@ -6,7 +6,7 @@ This page explains how the database is used. Tables, items and fields are define
 
 - The database is **Amazon DynamoDB**.
 - **The database holds business records:** devices, owners, activations, schedules, commands and audit history.
-- **The [Device Shadow](IoT-Device-Shadow) holds device settings and state:** operating mode, inching time, relay state and firmware version. These are not copied into the database.
+- **The [Device Shadow](../03-IoT-Core/IoT-Device-Shadow.md) holds device settings and state:** operating mode, inching time, relay state and firmware version. These are not copied into the database.
 - A device is identified by its `serialNumber`, which is also the API `deviceId`. `macAddress` is unique but is not the identity. The AWS Thing name is `HT_<MODEL>_<SERIAL>` and stays the same when ownership changes. If the radio/PCB is replaced, keep the serial, move the MAC mapping in one transaction and write an audit record.
 - Users sign in through Cognito. There is no user table. The user ID (`cognitoSub`, stored as `ownerSub`) comes only from an access token the backend has validated.
 - V1 allows one active owner per device.
