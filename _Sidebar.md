@@ -24,7 +24,8 @@
 
 ## 04 · Database
 - [Database](Database)
-- [Database Data Model](Database-Data-Model)
+- [Database Design](Database-Design)
+- [Database Schema](Database-Schema)
 
 ## 05 · Cloud
 - [Cloud](Cloud)

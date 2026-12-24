@@ -8,7 +8,7 @@ This register records the current platform baseline and the remaining hardware/i
 |---|---|---|---|
 | ADR-01 | Canonical product identity | Permanent factory serial number (`serialNumber`), unique across Haven Twin products | [Thing Registry](IoT-Thing-Registry-and-Identity) |
 | ADR-02 | Serial format | 16 uppercase Crockford Base32 characters, random 80-bit value, uniqueness enforced by manufacturing service | [Factory Provisioning](Factory-Provisioning) |
-| ADR-03 | MAC role | Wi-Fi station MAC stored as secondary `macAddress` attribute | [Database Data Model](Database-Data-Model) |
+| ADR-03 | MAC role | Wi-Fi station MAC stored as secondary `macAddress` attribute | [Database Design](Database-Design) |
 | ADR-04 | SoftAP SSID | `HT_<MODEL>_<SERIAL>`; RE5V1C example is 26 ASCII bytes | [Factory Provisioning](Factory-Provisioning) |
 | ADR-05 | Label and onboarding | Serial printed for service traceability only; no manual entry, QR code or setup code | [App Onboarding Flow](App-Onboarding-Flow) |
 | ADR-06 | Thing name | `HT_<MODEL>_<SERIAL>`; immutable after creation | [Thing Registry](IoT-Thing-Registry-and-Identity) |
@@ -24,6 +24,8 @@ This register records the current platform baseline and the remaining hardware/i
 | ADR-16 | LAN control | Direct LAN API; independent of cloud connectivity | [Firmware Workflow](Firmware-Workflow) |
 | ADR-17 | SQS | Not required for synchronous V1 activation or relay command path | [Cloud](Cloud) |
 | ADR-18 | Normal ownership transfer | Retain AWS Thing and healthy AWS certificate; update application owner association | [Device Ownership](Device-Ownership-and-Deprovisioning) |
+| ADR-19 | Application database | Amazon DynamoDB, one main table and one audit table | [Database Design](Database-Design) |
+| ADR-20 | Shadow data in the database | Not mirrored; the backend reads the Device Shadow. Connectivity is stored from IoT lifecycle events | [Database Design](Database-Design) |
 
 ## Identity and Security Clarification
 
@@ -48,7 +50,7 @@ The serial number is the canonical product identifier and is more stable for the
 | VAL-05 | Device local certificate PKI | CA and rotation operations not deployed | Certificate issuance, validation and revocation runbook |
 | VAL-06 | AWS Fleet Provisioning | Template, role and hook not deployed | End-to-end test with valid/invalid factory records |
 | VAL-07 | ESP8285 CSR/MQTT TLS | Resource fit is hardware-dependent | Successful CSR, certificate registration and reconnect test |
-| VAL-08 | Database engine | Logical model is independent | Data access and transaction review |
+| VAL-08 | DynamoDB design | Item sizes, conditional writes and cost are unproven | Transaction tests and a load and cost estimate |
 | VAL-09 | Backend hosting | API Gateway/Lambda is target architecture | Deployment and API contract review |
 | VAL-10 | Key rotation and recovery | Operational process required | Tested local cert, AWS cert and KMS key rotation/revocation |
 | VAL-11 | Relay safe state | Electrical and load-specific | Electrical validation on final board |

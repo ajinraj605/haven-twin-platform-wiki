@@ -14,6 +14,8 @@ Desired values are persistent configuration requested by the application/backend
 
 | Field | Type | Example | Meaning |
 |---|---|---|---|
+| `configuration.operatingMode` | string | `ON_OFF` | `ON_OFF` or `INCHING` |
+| `configuration.schedulingEnabled` | boolean | `true` | Whether schedules may run; applies only in `ON_OFF` mode |
 | `configuration.inchingDefaultMs` | integer | `1000` | Default duration for a user-requested inching action |
 | `configuration.scheduleVersion` | integer | `12` | Latest schedule revision requested by the backend |
 | `configuration.timeZone` | string | `Asia/Kolkata` | Time-zone identifier used when interpreting local schedules |
@@ -27,11 +29,16 @@ The backend remains the source of truth for schedule definitions. When `schedule
 | `relayState` | string | `ON` | Actual electrical relay output state |
 | `firmwareVersion` | string | `1.0.0` | Firmware currently running |
 | `stateRevision` | integer | `42` | Device-local monotonically increasing state revision |
+| `configuration.operatingMode` | string | `ON_OFF` | Operating mode applied by firmware |
+| `configuration.schedulingEnabled` | boolean | `true` | Scheduling setting applied by firmware |
+| `configuration.inchingDefaultMs` | integer | `1000` | Default inching duration applied by firmware |
 | `configuration.scheduleVersion` | integer | `12` | Schedule revision successfully stored by firmware |
 | `lastStateChangeAt` | ISO-8601 UTC timestamp | `2026-11-24T08:00:00Z` | Latest relay state change timestamp, when time is valid |
 | `lastBootAt` | ISO-8601 UTC timestamp | `2026-11-24T07:55:00Z` | Latest boot time, when synchronized time is valid |
 
 An online/offline value reported in Shadow is only the last reported observation and can become stale after an unexpected disconnect. Backend online status should use AWS IoT lifecycle/disconnect events and a last-seen timeout; do not treat a stale Shadow field as real-time connectivity.
+
+The Shadow is the system of record for these settings and reported values. The application database does not mirror them; the backend reads the Shadow when the app needs them (see [Database Design](Database-Design)). When a device changes owner, the backend resets the customer-specific `desired` configuration.
 
 ## 3. Example Document
 
@@ -40,6 +47,8 @@ An online/offline value reported in Shadow is only the last reported observation
   "state": {
     "desired": {
       "configuration": {
+        "operatingMode": "ON_OFF",
+        "schedulingEnabled": true,
         "inchingDefaultMs": 1000,
         "scheduleVersion": 12,
         "timeZone": "Asia/Kolkata"
@@ -49,7 +58,12 @@ An online/offline value reported in Shadow is only the last reported observation
       "relayState": "OFF",
       "firmwareVersion": "1.0.0",
       "stateRevision": 42,
-      "configuration": {"scheduleVersion": 12},
+      "configuration": {
+        "operatingMode": "ON_OFF",
+        "schedulingEnabled": true,
+        "inchingDefaultMs": 1000,
+        "scheduleVersion": 12
+      },
       "lastStateChangeAt": "2026-11-24T08:00:00Z"
     }
   }

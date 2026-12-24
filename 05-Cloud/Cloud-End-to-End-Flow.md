@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-This page describes how manufacturing, user authentication, device activation, normal control, state synchronization and ownership transfer interact across the platform. The service topology is in [Cloud Architecture Diagram](Cloud-Architecture-Diagram). Detailed identity schemas remain in [Thing Registry](IoT-Thing-Registry-and-Identity) and [Database Data Model](Database-Data-Model). The mobile-facing steps and proposed REST routes are summarized in [Mobile App Workflow](Mobile-App-Workflow) and [Mobile App to Cloud API Reference](Mobile-App-to-Cloud-API-Reference).
+This page describes how manufacturing, user authentication, device activation, normal control, state synchronization and ownership transfer interact across the platform. The service topology is in [Cloud Architecture Diagram](Cloud-Architecture-Diagram). Detailed identity schemas remain in [Thing Registry](IoT-Thing-Registry-and-Identity) and [Database Schema](Database-Schema). The mobile-facing steps and proposed REST routes are summarized in [Mobile App Workflow](Mobile-App-Workflow) and [Mobile App to Cloud API Reference](Mobile-App-to-Cloud-API-Reference).
 
 ## 2. Manufacturing and Registration
 
@@ -60,7 +60,7 @@ The app does not hold AWS IAM credentials and does not receive unrestricted IoT 
 
 ## 6. Configuration and Shadow Synchronization
 
-- Application DB is the source of truth for schedules and user configuration.
+- Application DB is the source of truth for schedules, device names and locations. Device settings and reported state live in the Device Shadow and are not mirrored into the database.
 - Backend publishes a versioned configuration snapshot and updates Shadow desired configuration where appropriate.
 - Device validates and persists the new revision, then reports the applied version.
 - Device Shadow `reported` state reflects what the device last reported, not a guarantee about physical equipment beyond available sensors.

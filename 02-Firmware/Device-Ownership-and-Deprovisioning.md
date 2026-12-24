@@ -34,7 +34,7 @@ If offline, backend still blocks old-owner commands and marks cleanup pending. D
 2. New owner long-presses the physical setup button after normal startup.
 3. Device broadcasts `HT_<MODEL>_<SERIAL>` SoftAP.
 4. App discovers the network by SSID prefix, joins it and validates the local TLS certificate. It reads `serialNumber`, `macAddress` and hardware identity from the authenticated device-information endpoint. The customer does not type or scan the serial.
-5. Backend verifies the serial is known and that the previous owner has been released or an approved recovery exists. It checks the local TLS certificate fingerprint and station MAC against factory inventory.
+5. Backend verifies the serial is known and that the previous owner has been released, has requested release (cleanup still pending) or an approved recovery exists. It checks the local TLS certificate fingerprint and station MAC against factory inventory.
 6. Backend creates a recommission session for the new Cognito `sub` and returns a short-lived, one-time challenge nonce. The app forwards the challenge to the device over the validated local TLS channel. The device signs a versioned, domain-separated canonical challenge payload with its factory-installed device-attestation private key. Backend verifies the proof, consumes the challenge once and issues a KMS-signed recommission grant.
 7. App transfers new Wi-Fi settings and the signed recommission grant over local TLS. Firmware verifies the grant, clears remaining customer-specific data, saves the new network configuration and reconnects.
 8. Device reconnects to AWS IoT using its existing operational certificate and publishes `device.recommissioned`. Backend validates the event and session, then creates the new owner association.
@@ -88,5 +88,5 @@ Enforce one active owner and one active activation/recommission reservation per 
 
 - [Device Activation and Claiming](Device-Activation-and-Claiming)
 - [Factory Provisioning](Factory-Provisioning)
-- [Database Data Model](Database-Data-Model)
+- [Database Design](Database-Design)
 - [Cloud Security and Authentication](Cloud-Security-and-Authentication)

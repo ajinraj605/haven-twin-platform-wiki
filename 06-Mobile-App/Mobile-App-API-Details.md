@@ -51,8 +51,7 @@ The `code` is intended for app logic; `message` is safe to display or map to a u
 | Field | Meaning |
 |---|---|
 | `activationId` | Identifier for one device activation attempt |
-| `deviceId` | Application's identifier for a claimed device |
-| `serialNumber` | Permanent device identity assigned during manufacturing |
+| `deviceId` | Identifier for a device, used in every `/devices/{deviceId}` URL. Treat it as an opaque string. Currently it has the same value as the permanent `serialNumber` assigned during manufacturing |
 | `macAddress` | Network interface address; useful as a factory attribute, but not cryptographic proof of identity |
 | `scheduleId` | Identifier for a schedule belonging to a device |
 
@@ -239,7 +238,7 @@ Content-Type: application/json
 {
   "activationId": "act_01JABC123",
   "status": "PROVISIONING_AUTHORIZED",
-  "deviceId": "dev_01JXYZ789",
+  "deviceId": "7K4M2Q8V9P3D6X1Z",
   "provisioning": {
     "thingName": "HT_RE5V1C_7K4M2Q8V9P3D6X1Z",
     "templateName": "HavenTwinDeviceTemplate",
@@ -268,8 +267,7 @@ Authorization: Bearer <cognito_access_token>
 {
   "activationId": "act_01JABC123",
   "status": "COMPLETED",
-  "deviceId": "dev_01JXYZ789",
-  "serialNumber": "7K4M2Q8V9P3D6X1Z"
+  "deviceId": "7K4M2Q8V9P3D6X1Z"
 }
 ```
 
@@ -298,8 +296,7 @@ Authorization: Bearer <cognito_access_token>
 {
   "devices": [
     {
-      "deviceId": "dev_01JXYZ789",
-      "serialNumber": "7K4M2Q8V9P3D6X1Z",
+      "deviceId": "7K4M2Q8V9P3D6X1Z",
       "name": "Front Gate",
       "hardwareModel": "RE5V1C",
       "mode": "INCHING",
@@ -308,6 +305,8 @@ Authorization: Bearer <cognito_access_token>
   ]
 }
 ```
+
+The backend reads names and connectivity from the database and `mode` from each device's Shadow. If a Shadow cannot be read, the device is still listed and `mode` is `null`.
 
 **App use:** Populate the device list and home screen. `status` is a connectivity indication, not proof of the physical state of a connected gate or appliance.
 
@@ -318,7 +317,7 @@ Returns the saved details and configuration for one device.
 **Request**
 
 ```http
-GET /v1/devices/dev_01JXYZ789
+GET /v1/devices/7K4M2Q8V9P3D6X1Z
 Authorization: Bearer <cognito_access_token>
 ```
 
@@ -326,8 +325,7 @@ Authorization: Bearer <cognito_access_token>
 
 ```json
 {
-  "deviceId": "dev_01JXYZ789",
-  "serialNumber": "7K4M2Q8V9P3D6X1Z",
+  "deviceId": "7K4M2Q8V9P3D6X1Z",
   "name": "Front Gate",
   "hardwareModel": "RE5V1C",
   "mode": "INCHING",
@@ -347,7 +345,7 @@ Updates the desired configuration. The backend checks ownership, validates the r
 **Request — change the device name and mode**
 
 ```http
-PATCH /v1/devices/dev_01JXYZ789/config
+PATCH /v1/devices/7K4M2Q8V9P3D6X1Z/config
 Authorization: Bearer <cognito_access_token>
 Content-Type: application/json
 ```
@@ -364,7 +362,7 @@ Content-Type: application/json
 
 ```json
 {
-  "deviceId": "dev_01JXYZ789",
+  "deviceId": "7K4M2Q8V9P3D6X1Z",
   "configurationVersion": 12,
   "configuration": {
     "name": "Front Gate",
@@ -390,7 +388,7 @@ Returns the latest state reported by the device.
 **Request**
 
 ```http
-GET /v1/devices/dev_01JXYZ789/state
+GET /v1/devices/7K4M2Q8V9P3D6X1Z/state
 Authorization: Bearer <cognito_access_token>
 ```
 
@@ -398,7 +396,7 @@ Authorization: Bearer <cognito_access_token>
 
 ```json
 {
-  "deviceId": "dev_01JXYZ789",
+  "deviceId": "7K4M2Q8V9P3D6X1Z",
   "reportedState": {
     "relayState": "OFF",
     "mode": "INCHING"
@@ -412,18 +410,21 @@ Authorization: Bearer <cognito_access_token>
 
 ### `POST /devices/{deviceId}/commands` — Send a device command
 
-Sends a relay command to a device. The backend verifies that the user owns the device and that the command is valid for its current mode.
+Sends a relay command to a device. The backend verifies that the user owns the device. The device rejects a command that is not valid for its current mode and reports the failure.
+
+The app generates `commandId` (a UUID) once per user action and sends the same value on every retry. A repeated `commandId` returns the existing status and is not sent to the device again.
 
 **Request — persistent relay control in `ON_OFF` mode**
 
 ```http
-POST /v1/devices/dev_01JXYZ789/commands
+POST /v1/devices/7K4M2Q8V9P3D6X1Z/commands
 Authorization: Bearer <cognito_access_token>
 Content-Type: application/json
 ```
 
 ```json
 {
+  "commandId": "0e8c4c5e-58a6-4e90-a5a0-6a8b65e194e5",
   "command": "SET_RELAY_STATE",
   "state": "ON"
 }
@@ -433,8 +434,8 @@ Content-Type: application/json
 
 ```json
 {
-  "commandId": "cmd_01JABC456",
-  "status": "QUEUED"
+  "commandId": "0e8c4c5e-58a6-4e90-a5a0-6a8b65e194e5",
+  "status": "ACCEPTED"
 }
 ```
 
@@ -442,6 +443,7 @@ Content-Type: application/json
 
 ```json
 {
+  "commandId": "2c43db8e-126b-4f1e-b69f-01d7d65a9a93",
   "command": "TRIGGER_INCHING"
 }
 ```
@@ -450,8 +452,8 @@ Content-Type: application/json
 
 ```json
 {
-  "commandId": "cmd_01JABC457",
-  "status": "QUEUED"
+  "commandId": "2c43db8e-126b-4f1e-b69f-01d7d65a9a93",
+  "status": "ACCEPTED"
 }
 ```
 
@@ -468,7 +470,7 @@ Starts the authorized device-release process. The backend checks ownership and a
 **Request**
 
 ```http
-POST /v1/devices/dev_01JXYZ789/release
+POST /v1/devices/7K4M2Q8V9P3D6X1Z/release
 Authorization: Bearer <cognito_access_token>
 Content-Type: application/json
 ```
@@ -481,7 +483,7 @@ Content-Type: application/json
 
 ```json
 {
-  "deviceId": "dev_01JXYZ789",
+  "deviceId": "7K4M2Q8V9P3D6X1Z",
   "status": "RELEASE_REQUESTED"
 }
 ```
@@ -494,7 +496,7 @@ Content-Type: application/json
 
 Schedules are time-based relay actions. They are supported only when the device is in `ON_OFF` mode. They are not a separate device operating mode.
 
-A schedule uses the user's intended local time and an IANA timezone such as `Asia/Kolkata`. The backend should preserve the timezone and recurrence information so recurring schedules continue to follow local clock changes correctly.
+A schedule uses the user's intended local time and an IANA timezone such as `Asia/Kolkata`. The timezone is stored once per device, so all of a device's schedules share it. The backend should preserve the timezone and recurrence information so recurring schedules continue to follow local clock changes correctly.
 
 ### Schedule object
 
@@ -520,7 +522,7 @@ Supported recurrence types: `ONCE`, `DAILY`, and `WEEKLY`. For `ONCE`, include t
 **Request**
 
 ```http
-GET /v1/devices/dev_01JXYZ789/schedules
+GET /v1/devices/7K4M2Q8V9P3D6X1Z/schedules
 Authorization: Bearer <cognito_access_token>
 ```
 
@@ -549,7 +551,7 @@ Authorization: Bearer <cognito_access_token>
 **Request**
 
 ```http
-POST /v1/devices/dev_01JXYZ789/schedules
+POST /v1/devices/7K4M2Q8V9P3D6X1Z/schedules
 Authorization: Bearer <cognito_access_token>
 Content-Type: application/json
 ```
@@ -572,7 +574,7 @@ Content-Type: application/json
 ```json
 {
   "scheduleId": "sch_01JDEF456",
-  "deviceId": "dev_01JXYZ789",
+  "deviceId": "7K4M2Q8V9P3D6X1Z",
   "status": "SAVED",
   "syncStatus": "PENDING"
 }
@@ -583,7 +585,7 @@ Content-Type: application/json
 **Request**
 
 ```http
-GET /v1/devices/dev_01JXYZ789/schedules/sch_01JDEF456
+GET /v1/devices/7K4M2Q8V9P3D6X1Z/schedules/sch_01JDEF456
 Authorization: Bearer <cognito_access_token>
 ```
 
@@ -592,7 +594,7 @@ Authorization: Bearer <cognito_access_token>
 ```json
 {
   "scheduleId": "sch_01JDEF456",
-  "deviceId": "dev_01JXYZ789",
+  "deviceId": "7K4M2Q8V9P3D6X1Z",
   "name": "Open gate in the morning",
   "action": "ON",
   "localTime": "06:30",
@@ -612,7 +614,7 @@ Send only the fields to change.
 **Request**
 
 ```http
-PATCH /v1/devices/dev_01JXYZ789/schedules/sch_01JDEF456
+PATCH /v1/devices/7K4M2Q8V9P3D6X1Z/schedules/sch_01JDEF456
 Authorization: Bearer <cognito_access_token>
 Content-Type: application/json
 ```
@@ -639,7 +641,7 @@ Content-Type: application/json
 **Request**
 
 ```http
-DELETE /v1/devices/dev_01JXYZ789/schedules/sch_01JDEF456
+DELETE /v1/devices/7K4M2Q8V9P3D6X1Z/schedules/sch_01JDEF456
 Authorization: Bearer <cognito_access_token>
 ```
 
